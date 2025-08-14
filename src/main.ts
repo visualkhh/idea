@@ -181,6 +181,55 @@ app.on('ready', () => {
             return false;
         }
     });
+
+    ipcMain.handle('path:resolveAndOpenFile', async (event, currentFile, relativePath) => {
+        try {
+            const currentDir = path.dirname(currentFile);
+            const resolvedPath = path.resolve(currentDir, relativePath);
+            const extensions = ['.ts', '.js', '.json'];
+
+            let finalPath: string | null = null;
+
+            // 1. Check if the path as-is is a file
+            if (fs.existsSync(resolvedPath) && fs.statSync(resolvedPath).isFile()) {
+                finalPath = resolvedPath;
+            }
+            // 2. Check if path with extension is a file
+            else {
+                for (const ext of extensions) {
+                    const pathWithExt = resolvedPath + ext;
+                    if (fs.existsSync(pathWithExt) && fs.statSync(pathWithExt).isFile()) {
+                        finalPath = pathWithExt;
+                        break;
+                    }
+                }
+            }
+            
+            // 3. Check if it's a directory containing an index file
+            if (!finalPath && fs.existsSync(resolvedPath) && fs.statSync(resolvedPath).isDirectory()) {
+                 for (const ext of extensions) {
+                    const indexPath = path.join(resolvedPath, 'index' + ext);
+                    if (fs.existsSync(indexPath) && fs.statSync(indexPath).isFile()) {
+                        finalPath = indexPath;
+                        break;
+                    }
+                }
+            }
+
+            if (finalPath) {
+                currentFilePath = finalPath;
+                const content = fs.readFileSync(finalPath, 'utf-8');
+                mainWindow?.webContents.send('file-opened', { filePath: finalPath, content });
+                return true;
+            } else {
+                console.error(`File not found for path: ${relativePath} (resolved to ${resolvedPath})`);
+                return false;
+            }
+        } catch (error) {
+            console.error('Failed to resolve and open file:', error);
+            return false;
+        }
+    });
 });
 
 app.on('window-all-closed', () => {

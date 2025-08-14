@@ -10,4 +10,5 @@ contextBridge.exposeInMainWorld('electronAPI', {
     onTriggerRun: (callback: () => void) => ipcRenderer.on('trigger-run', callback),
     readDirectory: (path: string) => ipcRenderer.invoke('fs:readDirectory', path),
     openFileByPath: (path: string) => ipcRenderer.invoke('file:openByPath', path),
+    resolveAndOpenFile: (currentFile: string, relativePath: string) => ipcRenderer.invoke('path:resolveAndOpenFile', currentFile, relativePath),
 });

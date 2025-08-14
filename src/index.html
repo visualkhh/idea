@@ -13,9 +13,27 @@
         #file-tree .directory > span { font-weight: bold; }
         #file-tree .file:hover { background-color: #e0e0e0; }
         #editor-container { flex-grow: 1; display: flex; flex-direction: column; overflow: hidden; }
+        #resizer {
+            width: 5px;
+            cursor: col-resize;
+            background-color: #ccc;
+            flex-shrink: 0;
+        }
         #editor { height: 70%; }
         #output { height: 30%; background-color: #333; color: #fff; padding: 10px; overflow-y: auto; font-family: monospace; }
         .cm-editor { height: 100%; }
+        #file-tree .directory > span::before {
+            content: '▶ ';
+            display: inline-block;
+            transition: transform 0.1s linear;
+        }
+        #file-tree .directory:not(.collapsed) > span::before {
+            transform: rotate(90deg);
+        }
+        .cm-link {
+            text-decoration: underline;
+            cursor: pointer;
+        }
     </style>
 </head>
 <body>
@@ -26,6 +44,7 @@
     </div>
     <div class="main-container">
         <div id="file-tree"></div>
+        <div id="resizer"></div>
         <div id="editor-container">
             <div id="editor"></div>
             <pre id="output">Code output will be shown here...</pre>
